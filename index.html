@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valhalla Society</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #0a0a0f;
+      --surface:  #12121a;
+      --border:   #2a2a3d;
+      --gold:     #c9a84c;
+      --gold-dim: #7a5e20;
+      --rune:     #3a3a5c;
+      --text:     #e8e4d9;
+      --muted:    #7a7a99;
+      --accent:   #8b5cf6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Rune background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(139,92,246,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(201,168,76,.07) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* floating rune symbols */
+    .rune-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .rune-bg span {
+      position: absolute;
+      font-size: clamp(1rem, 3vw, 2.5rem);
+      color: var(--rune);
+      opacity: 0;
+      animation: floatRune 18s linear infinite;
+      user-select: none;
+    }
+    @keyframes floatRune {
+      0%   { transform: translateY(110vh) rotate(0deg);  opacity: 0; }
+      10%  { opacity: .4; }
+      90%  { opacity: .15; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ══════════════ LANDING PAGE ══════════════ */
+    #landing {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: opacity .5s, transform .5s;
+    }
+    #landing.page-exit {
+      opacity: 0;
+      transform: scale(.96) translateY(-20px);
+      pointer-events: none;
+    }
+
+    .emblem {
+      width: clamp(80px, 18vw, 140px);
+      height: clamp(80px, 18vw, 140px);
+      margin-bottom: 2rem;
+      animation: emblemPulse 3s ease-in-out infinite;
+    }
+    @keyframes emblemPulse {
+      0%,100% { filter: drop-shadow(0 0 12px rgba(201,168,76,.4)); }
+      50%      { filter: drop-shadow(0 0 28px rgba(201,168,76,.9)); }
+    }
+
+    .brand-super {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(.65rem, 1.8vw, .85rem);
+      letter-spacing: .35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(2.2rem, 8vw, 5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #f5e09a 0%, #c9a84c 40%, #7a5e20 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      letter-spacing: -.01em;
+    }
+
+    .tagline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(.9rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      letter-spacing: .08em;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ── Search box ── */
+    .search-wrap {
+      position: relative;
+      width: min(520px, 90vw);
+      margin-bottom: 1.25rem;
+    }
+    .search-wrap svg.s-icon {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-dim);
+      pointer-events: none;
+    }
+    #search-input {
+      width: 100%;
+      padding: .95rem 1rem .95rem 3rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    #search-input::placeholder { color: var(--muted); }
+    #search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,.15);
+    }
+
+    .search-hint {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      letter-spacing: .03em;
+    }
+    .search-hint span { color: var(--gold-dim); }
+
+    /* ── Member grid chips ── */
+    .members-label {
+      font-family: 'Cinzel', serif;
+      font-size: .75rem;
+      letter-spacing: .25em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      justify-content: center;
+      max-width: 600px;
+    }
+    .chip {
+      padding: .45rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: .8rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+      background: transparent;
+    }
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,168,76,.07);
+    }
+
+    /* ══════════════ MEMBER PAGE ══════════════ */
+    #member-page {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transform: scale(1.05) translateY(30px);
+      pointer-events: none;
+      transition: opacity .5s cubic-bezier(.4,0,.2,1), transform .5s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto;
+    }
+    #member-page.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: all;
+    }
+
+    .member-card {
+      max-width: 580px;
+      width: 100%;
+      position: relative;
+    }
+
+    .member-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      background: var(--surface);
+      box-shadow: 0 0 0 6px rgba(201,168,76,.12), 0 0 40px rgba(201,168,76,.2);
+      animation: avatarIn .6s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes avatarIn {
+      from { transform: scale(.6) translateY(20px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);     opacity: 1; }
+    }
+
+    .member-titles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+      animation: fadeUp .5s .1s both;
+    }
+    .title-badge {
+      padding: .25rem .75rem;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      font-size: .7rem;
+      font-family: 'Cinzel', serif;
+      letter-spacing: .1em;
+      color: var(--gold);
+      background: rgba(201,168,76,.08);
+    }
+
+    .member-name {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #f5e09a, #c9a84c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: .5rem;
+      animation: fadeUp .5s .15s both;
+    }
+
+    .member-bio {
+      font-size: clamp(.95rem, 2.5vw, 1.1rem);
+      line-height: 1.8;
+      color: var(--text);
+      opacity: .88;
+      margin-top: 1.5rem;
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      border-left: 3px solid var(--gold);
+      text-align: left;
+      animation: fadeUp .5s .25s both;
+    }
+
+    .back-btn {
+      margin-top: 2.5rem;
+      padding: .75rem 2rem;
+      background: transparent;
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 10px;
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: .85rem;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, box-shadow .2s;
+      animation: fadeUp .5s .35s both;
+    }
+    .back-btn:hover {
+      background: rgba(201,168,76,.1);
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(201,168,76,.2);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Not found ── */
+    .not-found {
+      padding: .8rem 1.2rem;
+      background: rgba(139,92,246,.08);
+      border: 1px solid rgba(139,92,246,.3);
+      border-radius: 10px;
+      font-size: .9rem;
+      color: #b89ef7;
+      margin-top: .5rem;
+      display: none;
+    }
+    .not-found.show { display: block; }
+
+    /* ── Page transition overlay ── */
+    #curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse at center, #1a0f35 0%, #0a0a0f 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .35s;
+    }
+    #curtain.flash { opacity: 1; }
+
+    /* ── Separator ── */
+    .sep {
+      width: 60px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 1.2rem auto;
+      animation: fadeUp .5s .2s both;
+    }
+
+    @media (max-width: 500px) {
+      .member-bio { padding: 1.2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Curtain flash overlay -->
+<div id="curtain"></div>
+
+<!-- Floating rune symbols -->
+<div class="rune-bg" id="runeBg"></div>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landing">
+  <!-- SVG Emblem -->
+  <svg class="emblem" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="70,8 85,48 128,48 95,72 108,112 70,88 32,112 45,72 12,48 55,48"
+      fill="none" stroke="#c9a84c" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="70,28 80,55 108,55 86,70 95,97 70,80 45,97 54,70 32,55 60,55"
+      fill="rgba(201,168,76,.12)" stroke="#7a5e20" stroke-width="1.2"/>
+    <circle cx="70" cy="70" r="14" fill="none" stroke="#c9a84c" stroke-width="2"/>
+    <text x="70" y="76" text-anchor="middle" font-size="14" fill="#c9a84c" font-family="serif">⚔</text>
+  </svg>
+
+  <p class="brand-super">Est. The Legendary GC</p>
+  <h1>Valhalla<br>Society</h1>
+  <p class="tagline">যোদ্ধাদের সভা · The Hall of Legends</p>
+
+  <div class="search-wrap">
+    <svg class="s-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input id="search-input" type="text" placeholder="নাম বা nickname দিয়ে খোঁজো…" autocomplete="off" />
+  </div>
+  <p class="search-hint">Try: <span>Luffy</span>, <span>Deku</span>, <span>Lisa</span>, <span>Aizen</span>, <span>senpai</span>…</p>
+
+  <div id="not-found" class="not-found">⚔ কাউকে পাওয়া গেল না। অন্য নামে চেষ্টা করো।</div>
+
+  <p class="members-label">GC-এর সম্মানিত সদস্য</p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<!-- ══════════ MEMBER PAGE ══════════ -->
+<div id="member-page">
+  <div class="member-card">
+    <div class="member-avatar" id="m-avatar"></div>
+    <div class="member-titles" id="m-titles"></div>
+    <div class="member-name" id="m-name"></div>
+    <div class="sep"></div>
+    <div class="member-bio" id="m-bio"></div>
+    <button class="back-btn" id="back-btn">← ফিরে যাও Valhalla-তে</button>
+  </div>
+</div>
+
+<script>
+  /* ── Member data ── */
+  const members = [
+    {
+      name: "D. Raiyan",
+      emoji: "👑",
+      aliases: ["raiyan", "d raiyan", "luffy", "biscuit"],
+      titles: ["রাজা", "Luffy", "Legend"],
+      bio: "সব কিছুর রাজা। তাকে নিয়ে নতুন করে কিছু বলার নেই। কিংবদন্তিদের পরিচয় লাগে না।"
+    },
+    {
+      name: "Mahfuz Sharkar",
+      emoji: "🌊",
+      aliases: ["mahfuz sharkar", "deku", "mahfuz"],
+      titles: ["Admin", "Deku", "Romantic (চেষ্টারত)"],
+      bio: "একটা দারুণ অ্যাডমিন। তার মতো অ্যাডমিন আমি খুব কমই দেখেছি। তবে একটা ছোট্ট সমস্যা আছে—সারাদিন প্রেম করতে চায়, কিন্তু প্রেম তাকে চায় না।"
+    },
+    {
+      name: "Md. Towsif Hossain Arif",
+      emoji: "🟢",
+      aliases: ["senpai", "md. towsif hossain arif", "arif", "towsif"],
+      titles: ["Senpai", "Admin", "Green Flag"],
+      bio: "অনেক ভালো মেম্বার, ভালো অ্যাডমিন, আর সব মিলিয়ে খুব ভালো একজন মানুষ। এই GC-এর green flag বলা যায়।"
+    },
+    {
+      name: "Jihadul Islam Niloy",
+      emoji: "🏴‍☠️",
+      aliases: ["surgeon niloy", "niloy", "jihadul islam niloy"],
+      titles: ["Surgeon Niloy", "PhD in Flirting", "বোয়া বোয়া"],
+      bio: "One Piece দেখে ভেবেছিলাম অনেক mature হবে। পরে বুঝলাম, ভাইটা অতিরিক্ত ফ্লার্টিংয়ের পিএইচডি করে বসে আছে। এতটাই লুচ্চা যে GC-তে ঢুকলেই flirting mode automatically ON হয়ে যায়। সারাদিন \"বোয়া বোয়া\" করে বেড়ায় আর এমন ভাব করে যেন পুরো GC তার dating app।"
+    },
+    {
+      name: "Aizen / ロヒット",
+      emoji: "🌑",
+      aliases: ["aizen", "ロヒット", "rohit"],
+      titles: ["Aizen", "Strategist", "শান্ত মানুষ"],
+      bio: "ওর personality টা ভালো লাগে। শান্ত, স্টাইলিশ... আর কখন কী প্ল্যান করছে সেটা কেউ জানে না।"
+    },
+    {
+      name: "Sifat Hossain",
+      emoji: "😏",
+      aliases: ["sifat", "sifat hossain"],
+      titles: ["Sifat", "Opportunist Mode ON"],
+      bio: "এই পোলারে দেখলেই মনে হয় একটু লুচ্চা টাইপের। সুযোগ পেলেই হালকা-পাতলা flirting mode on হয়ে যায়।"
+    },
+    {
+      name: "Tanjila Solntana Rida",
+      emoji: "👸",
+      aliases: ["tanjila solntana rida", "lisa", "rida", "queen", "tanjila"],
+      titles: ["Queen", "Lisa", "রহস্যময়ী"],
+      bio: "তাকে নিয়ে কিছু বলার নেই। কারণ ভুল কিছু বললে পরে আমারই বিপদ হতে পারে।"
+    },
+    {
+      name: "Ashraf Arian",
+      emoji: "🕊️",
+      aliases: ["ashraf arian", "ashraf", "arian", "vodro chele"],
+      titles: ["Ashraf", "ভদ্র ছেলে (চেষ্টারত)", "Redemption Arc"],
+      bio: "ভাই, ভালো হয়ে যাও। এখনও সময় আছে।"
+    }
+  ];
+
+  /* ── Rune floaters ── */
+  const runes = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ','ᛁ','ᛃ','ᛇ','ᛈ','ᛉ','ᛊ','ᛏ','ᛒ','ᛖ','ᛗ','ᛚ','ᛜ','ᛞ','ᛟ'];
+  const bg = document.getElementById('runeBg');
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('span');
+    s.textContent = runes[Math.floor(Math.random() * runes.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = (Math.random() * 18) + 's';
+    s.style.animationDuration = (12 + Math.random() * 14) + 's';
+    bg.appendChild(s);
+  }
+
+  /* ── Chips ── */
+  const chipsEl = document.getElementById('chips');
+  members.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = m.emoji + ' ' + m.name;
+    btn.onclick = () => openMember(m);
+    chipsEl.appendChild(btn);
+  });
+
+  /* ── Search ── */
+  const input = document.getElementById('search-input');
+  const notFound = document.getElementById('not-found');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch(input.value.trim());
+  });
+  input.addEventListener('input', () => {
+    notFound.classList.remove('show');
+  });
+
+  function doSearch(q) {
+    const lq = q.toLowerCase();
+    const match = members.find(m =>
+      m.aliases.some(a => a.toLowerCase().includes(lq) || lq.includes(a.toLowerCase()))
+      || m.name.toLowerCase().includes(lq)
+    );
+    if (match) { openMember(match); notFound.classList.remove('show'); }
+    else { notFound.classList.add('show'); }
+  }
+
+  /* ── Page transitions ── */
+  const curtain   = document.getElementById('curtain');
+  const landing   = document.getElementById('landing');
+  const memberPg  = document.getElementById('member-page');
+
+  function flash(cb) {
+    curtain.classList.add('flash');
+    setTimeout(() => { cb(); curtain.classList.remove('flash'); }, 340);
+  }
+
+  function openMember(m) {
+    flash(() => {
+      // populate
+      document.getElementById('m-avatar').textContent  = m.emoji;
+      document.getElementById('m-name').textContent    = m.name;
+      document.getElementById('m-bio').textContent     = m.bio;
+      const titlesEl = document.getElementById('m-titles');
+      titlesEl.innerHTML = '';
+      m.titles.forEach(t => {
+        const b = document.createElement('span');
+        b.className = 'title-badge';
+        b.textContent = t;
+        titlesEl.appendChild(b);
+      });
+      // animate in
+      landing.classList.add('page-exit');
+      landing.style.pointerEvents = 'none';
+      memberPg.classList.add('active');
+      window.scrollTo(0,0);
+    });
+  }
+
+  document.getElementById('back-btn').addEventListener('click', () => {
+    flash(() => {
+      memberPg.classList.remove('active');
+      landing.classList.remove('page-exit');
+      landing.style.pointerEvents = '';
+      input.value = '';
+      notFound.classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>
